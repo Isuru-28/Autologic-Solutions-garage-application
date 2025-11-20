@@ -1,0 +1,9 @@
+FROM envoyproxy/envoy:v1.14.1
+
+COPY ./services/service-vehicleowner/envoy.yaml /etc/envoy/envoy.yaml
+
+COPY ./services/service-vehicleowner/src/main/proto/my_service_descriptor.pb /etc/envoy/my_service_descriptor.pb
+
+EXPOSE 51051 9901
+
+CMD ["envoy", "-c", "/etc/envoy/envoy.yaml", "--service-cluster", "local_envoy"]

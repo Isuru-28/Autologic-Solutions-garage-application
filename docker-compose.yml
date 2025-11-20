@@ -1,0 +1,200 @@
+services:
+  service-vehicleowner:
+    build:
+      context: .
+      dockerfile: ./services/service-vehicleowner/Dockerfile
+    ports:
+      - "9091:9091"
+      - "8081:8080"
+    environment:
+      - DB_HOST=vehicleowner_db
+      - DB_PORT=5432
+      - DB_NAME=vehicleownerdb
+      - DB_USER=root
+      - DB_PASSWORD=root
+    depends_on:
+      - vehicleowner_db
+    networks:
+      - spring-demo
+
+  service-garageowner:
+    build:
+      context: .
+      dockerfile: ./services/service-garageowner/Dockerfile
+    ports:
+      - "9090:9090"
+      - "8080:8080"
+    environment:
+      - DB_HOST=garageowner_db
+      - DB_PORT=5432
+      - DB_NAME=garageownerdb
+      - DB_USER=root
+      - DB_PASSWORD=root
+    depends_on:
+      - garageowner_db
+    networks:
+      - spring-demo
+      
+  service-mailsender:
+    build:
+      context: .
+      dockerfile: ./services/service-mailsender/Dockerfile
+    ports:
+      - "9092:9092"
+      - "8083:8080"
+    environment:
+      - KAFKA_BOOTSTRAP_SERVERS=kafka:9092
+      - KAFKA_EMAIL_NOTIFICATION_TOPIC=emailNotification
+      - KAFKA_GROUP_ID=email-consumer-group
+      - KAFKA_REPLICATION_FACTOR=1
+      - KAFKA_MIN_INSYNC_REPLICAS=1
+    networks:
+      - spring-demo
+    
+  service-registry:
+    build:
+      context: .
+      dockerfile: ./services/service-registry/Dockerfile
+    ports:
+      - "9093:9093"
+      - "8761:8761"
+    networks:
+      - spring-demo
+      
+  api-gateway:
+    build:
+      context: .
+      dockerfile: ./services/api-gateway/Dockerfile
+    ports:
+      - "9094:9094"
+      - "8765:8080"
+    networks:
+      - spring-demo
+    depends_on:
+      - service-registry
+      - service-vehicleowner
+      - service-garageowner
+
+  envoy_vehicleowner:
+    build:
+      context: .
+      dockerfile: ./services/service-vehicleowner/Dockerfile.envoy
+    depends_on:
+      - service-vehicleowner
+    ports:
+      - "51051:51051"
+      - "9901:9901"
+    networks:
+      - spring-demo
+      
+  envoy_garageowner:
+    build:
+      context: .
+      dockerfile: ./services/service-garageowner/Dockerfile.envoy
+    depends_on:
+      - service-garageowner
+    ports:
+      - "51052:51052"
+      - "9902:9902"
+    networks:
+      - spring-demo
+
+  garageowner_db:
+    image: postgres:latest
+    restart: always
+    ports:
+      - "21111:5432"
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: garageownerdb
+    volumes:
+      - garageapp_garageowner_data:/var/lib/postgresql/data
+    command: "postgres"
+    networks:
+      - spring-demo
+      
+  vehicleowner_db:
+    image: postgres:latest
+    restart: always
+    ports:
+      - "21112:5432"
+    environment:
+      POSTGRES_USER: root
+      POSTGRES_PASSWORD: root
+      POSTGRES_DB: vehicleownerdb
+    volumes:
+      - garageapp_vehicleowner_data:/var/lib/postgresql/data
+    command: "postgres"
+    networks:
+      - spring-demo
+      
+  frontend:
+    image: garage_frontend
+    build:
+      context: .
+      dockerfile: ./apps/frontend/Dockerfile
+    ports:
+      - "8082:8082"
+    volumes:
+      - ./apps/frontend:/app
+    command: ["npm", "run", "dev"]
+    environment:
+      NODE_ENV: development
+    networks:
+      - spring-demo
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:latest
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - 22181:2181
+    volumes:
+      - zookeeper-data:/var/lib/zookeeper/data
+      - zookeeper-log:/var/lib/zookeeper/log
+    networks:
+      - spring-demo
+
+  kafka:
+    image: confluentinc/cp-kafka:latest
+    depends_on:
+      - zookeeper
+    ports:
+      - 29092:29092
+    restart: always
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+    networks:
+      - spring-demo
+
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    depends_on:
+      - kafka
+    ports:
+      - 8090:8080
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+    networks:
+      - spring-demo
+volumes:
+  garageapp_garageowner_data:
+  garageapp_vehicleowner_data:
+  zookeeper-data:
+  zookeeper-log:
+  kafka-data:
+  
+networks:
+  spring-demo:  
+

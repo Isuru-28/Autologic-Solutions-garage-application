@@ -1,0 +1,149 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.assignment.service_vehicleowner.grpc";
+import "google/api/annotations.proto";
+
+message Car {
+  int64 id = 1;
+  string license_plate = 2;
+  string make = 3;
+  string model = 4;
+  int32 man_year = 5;
+  string chassis_no = 6;
+  string engine_no = 7;
+  string image = 8;
+}
+
+message AddCarRequest {
+  string license_plate = 1;
+  string make = 2;
+  string model = 3;
+  int32 man_year = 4;
+  string chassis_no = 5;
+  string engine_no = 6;
+  string image = 7;
+}
+
+message ErrorResponse {
+  string code = 1;
+  string message = 2;
+}
+
+message AddCarResponse {
+  Car car = 1;
+  int32 customerId = 2;
+  ErrorResponse error = 3;
+}
+
+message UpdateCarRequest {
+  int64 id = 1;
+  string license_plate = 2;
+  string make = 3;
+  string model = 4;
+  int32 man_year = 5;
+  string chassis_no = 6;
+  string engine_no = 7;
+  string image = 8;
+}
+
+message UpdateCarResponse {
+  Car car = 1;
+  int32 customerId = 2;
+  ErrorResponse error = 3;
+}
+
+message DeleteCarRequest {
+  int64 id = 1;
+}
+
+message DeleteCarResponse {
+  string message = 1;
+  ErrorResponse error = 2;
+}
+
+message GetCarByIdRequest {
+  int64 id = 1;
+}
+
+message GetCarByIdResponse {
+  Car car = 1;
+  int32 customerId = 2;
+  ErrorResponse error = 3;
+}
+
+message GetAllCarsRequest {}
+
+message GetAllCarsResponse {
+  repeated CarWithCustomer cars = 1;
+  ErrorResponse error = 2;
+}
+
+message CarWithCustomer {
+  Car car = 1;
+  int32 customerId = 2;
+}
+
+message GetCarsByCustomerRequest {
+  int32 customerId = 1;
+}
+
+message GetCarsByCustomerResponse {
+  repeated CarWithCustomer cars = 1;
+  ErrorResponse error = 2;
+}
+
+message DeleteCarsByCustomerRequest {
+  int32 customerId = 1;
+}
+
+message DeleteCarsByCustomerResponse {
+  string message = 1;
+  ErrorResponse error = 2;
+}
+
+service CarService {
+  rpc AddCar(AddCarRequest) returns (AddCarResponse) {
+    option (google.api.http) = {
+      post: "/sv/api/car"
+      body: "*"
+    };
+  }
+
+  rpc UpdateCar(UpdateCarRequest) returns (UpdateCarResponse) {
+    option (google.api.http) = {
+      put: "/sv/api/car/{id}"
+      body: "*"
+    };
+  }
+
+  rpc DeleteCar(DeleteCarRequest) returns (DeleteCarResponse) {
+    option (google.api.http) = {
+      delete: "/sv/api/car/{id}"
+    };
+  }
+
+  rpc GetCarById(GetCarByIdRequest) returns (GetCarByIdResponse) {
+    option (google.api.http) = {
+      get: "/sv/api/car/{id}"
+    };
+  }
+
+  rpc GetAllCars(GetAllCarsRequest) returns (GetAllCarsResponse) {
+    option (google.api.http) = {
+      get: "/sv/api/cars"
+    };
+  }
+
+  rpc GetCarsByCustomer(GetCarsByCustomerRequest) returns (GetCarsByCustomerResponse) {
+    option (google.api.http) = {
+      get: "/sv/api/customer/cars"
+    };
+  }
+
+  rpc DeleteCarsByCustomer(DeleteCarsByCustomerRequest) returns (DeleteCarsByCustomerResponse) {
+    option (google.api.http) = {
+      delete: "/sv/api/customer/{customerId}/cars"
+    };
+  }
+}

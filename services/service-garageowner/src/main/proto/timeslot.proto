@@ -1,0 +1,143 @@
+syntax = "proto3";
+
+option java_multiple_files = true;
+option java_package = "com.assignment.service_garageowner.grpc";
+import "google/api/annotations.proto";
+
+message TimeSlot {
+  int32 id = 1;
+  int32 time = 2;
+  int32 carCount = 3;
+  string date = 4;
+}
+
+message AddTimeSlotRequest {
+  int32 time = 1;
+  int32 carCount = 2;
+  string date = 3;
+}
+
+message AddTimeSlotResponse {
+  TimeSlot timeSlot = 1;
+}
+
+message DeleteTimeSlotRequest {
+  int32 id = 1;
+}
+
+message DeleteTimeSlotResponse {
+  string message = 1;
+}
+
+message GetAllTimeSlotsRequest {
+  int32 pageNumber = 1;
+  int32 pageSize = 2;
+}
+
+message GetAllTimeSlotsResponse {
+  repeated TimeSlot timeSlots = 1;
+  int32 totalPages = 2;
+  int32 currentPage = 3;
+  int32 totalItems = 4;
+}
+
+message GetTimeSlotByTimeRequest {
+  string date = 1;
+  int32 time = 2;
+}
+
+message GetTimeSlotByTimeResponse {
+  TimeSlot timeSlot = 1;
+}
+
+message GetTimeSlotByDateRequest {
+  string date = 1;
+}
+
+message GetTimeSlotByDateResponse {
+  repeated TimeSlot timeSlots = 1;
+}
+
+message DecrementCarCountRequest {
+  string date = 1;
+  int32 time = 2;
+}
+
+message DecrementCarCountResponse {
+  string message = 1;
+}
+
+message IncrementCarCountRequest {
+  string date = 1;
+  int32 time = 2;
+}
+
+message IncrementCarCountResponse {
+  string message = 1;
+}
+
+message GetPageTimeSlotByDateRequest {
+  int32 pageNumber = 1;
+  int32 pageSize = 2;
+  string date = 3;
+}
+
+message GetPageTimeSlotByDateResponse {
+  repeated TimeSlot timeSlots = 1;
+  int32 totalPages = 2;
+  int32 currentPage = 3;
+  int32 totalItems = 4;
+}
+
+service TimeSlotService {
+  rpc AddTimeSlot (AddTimeSlotRequest) returns (AddTimeSlotResponse) {
+    option (google.api.http) = {
+      post: "/sg/api/timeslot"
+      body: "*"
+    };
+  };
+
+  rpc DeleteTimeSlot (DeleteTimeSlotRequest) returns (DeleteTimeSlotResponse) {
+    option (google.api.http) = {
+      delete: "/sg/api/timeslot/{id}"
+    };
+  };
+
+  rpc GetAllTimeSlots (GetAllTimeSlotsRequest) returns (GetAllTimeSlotsResponse) {
+    option (google.api.http) = {
+      get: "/sg/api/timeslot/{pageNumber}/{pageSize}"
+    };
+  };
+
+  rpc GetTimeSlotByTime (GetTimeSlotByTimeRequest) returns (GetTimeSlotByTimeResponse) {
+    option (google.api.http) = {
+      get: "/sg/api/timeslot/get/{date}/{time}"
+    };
+  };
+
+  rpc GetTimeSlotByDate (GetTimeSlotByDateRequest) returns (GetTimeSlotByDateResponse) {
+    option (google.api.http) = {
+      get: "/sg/api/timeslot/get/{date}"
+    };
+  };
+
+  rpc DecrementCarCount (DecrementCarCountRequest) returns (DecrementCarCountResponse) {
+    option (google.api.http) = {
+      post: "/sg/api/timeslot/decrement"
+      body: "*"
+    };
+  };
+
+  rpc IncrementCarCount (IncrementCarCountRequest) returns (IncrementCarCountResponse) {
+    option (google.api.http) = {
+      post: "/sg/api/timeslot/increment"
+      body: "*"
+    };
+  };
+
+  rpc GetPageTimeSlotByDate (GetPageTimeSlotByDateRequest) returns (GetPageTimeSlotByDateResponse) {
+    option (google.api.http) = {
+      get: "/sg/api/timeslot/{pageNumber}/{pageSize}/{date}"
+    };
+  };
+}
